@@ -1,4 +1,4 @@
-from django.http import HttpResponse
+from django.shortcuts import render
 
-def index(request):
-    return HttpResponse('<h1>Olá mundo</h1>')
+def lista_tarefas(request):
+    return render(request, 'tarefas/lista_tarefas.html')
