@@ -1,6 +1,6 @@
 
 from django import forms
-from .models import Tarefa
+from .models import Tarefa, Cliente
 
 
 class TarefaForm(forms.ModelForm):
@@ -22,3 +22,16 @@ class TarefaForm(forms.ModelForm):
                 format='%Y-%m-%dT%H:%M'
             )
         }
+
+
+class ClienteForm(forms.ModelForm):
+    class Meta:
+        model = Cliente
+        fields = [
+            'nome',
+            'email',
+            'telefone',
+            'cpf_cnpj',
+            'endereco',
+            'observacoes'
+        ]
