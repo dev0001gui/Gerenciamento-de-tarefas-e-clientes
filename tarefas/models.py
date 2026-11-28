@@ -10,11 +10,33 @@ class Categoria(models.Model):
     def __str__(self):
         return self.nome
 
+
 class Tarefa(models.Model):
+
+    PRIORIDADES = [
+        ("B", "Baixa"),
+        ("M", "Média"),
+        ("A", "Alta"),
+    ]
+
+    STATUS = [
+        ("P", "Pendente"),
+        ("E", "Em andamento"),
+        ("C", "Concluída"),
+    ]
+
     titulo = models.CharField(max_length=100)
     descricao = models.TextField(blank=True, null=True)
-    prioridade = models.CharField(max_length=10)
-    status = models.CharField(max_length=20)
+    prioridade = models.CharField(
+        max_length=10,
+        choices=PRIORIDADES,
+        default="M"
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS,
+        default="P"
+    )
     categoria = models.ForeignKey(
         Categoria,
         on_delete=models.PROTECT,
