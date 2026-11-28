@@ -1,14 +1,51 @@
+
 {% extends 'base.html' %}
 {% load static %}
-
 
 {% block title %}
 Lista de Tarefas
 {% endblock %}
 
 {% block content %}
-    <img src="{% static 'images/logo.png' %}" alt="Logo do sistema">
 
-    <h1>Lista de Tarefas</h1>
-    <p>Olá! Este é o sistema de gerenciamento de tarefas.</p>
+<h1>Gerenciamento de Tarefas</h1>
+<p>Consulte as tarefas cadastradas no sistema.</p>
+
+<a href="{% url 'nova_tarefa' %}">+ Nova tarefa</a>
+
+<table>
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Categoria</th>
+            <th>Cliente</th>
+            <th>Prioridade</th>
+            <th>Status</th>
+            <th>Prazo</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for tarefa in tarefas %}
+        <tr>
+            <td>{{ tarefa.titulo }}</td>
+            <td>{{ tarefa.categoria }}</td>
+            <td>{{ tarefa.cliente|default:"Sem cliente" }}</td>
+            <td>{{ tarefa.get_prioridade_display }}</td>
+            <td>{{ tarefa.get_status_display }}</td>
+            <td>{{ tarefa.prazo|date:"d/m/Y H:i"|default:"Sem prazo" }}</td>
+            <td>
+                <a href="{% url 'editar_tarefa' tarefa.id %}">Editar</a>
+                <a href="{% url 'excluir_tarefa' tarefa.id %}">Excluir</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">Nenhuma tarefa cadastrada.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
 {% endblock %}
