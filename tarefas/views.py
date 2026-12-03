@@ -2,7 +2,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Tarefa, Cliente
 from .forms import TarefaForm, ClienteForm
-
+from django.db.models import ProtectedError
 
 def lista_tarefas(request):
     tarefas = Tarefa.objects.all()
@@ -75,4 +75,34 @@ def novo_cliente(request):
         'formulario': formulario
     })
 
+def editar_cliente(request, id):
+    cliente = get_object_or_404(Cliente, id=id)
+
+    if request.method == 'POST':
+        formulario = ClienteForm(request.POST, instance=cliente)
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect('lista_clientes')
+    else:
+        formulario = ClienteForm(instance=cliente)
+
+    return render(request, 'tarefas/editar_cliente.html', {
+        'formulario': formulario
+    })
+def excluir_cliente(request, id):
+    cliente = get_object_or_404(Cliente, id=id)
+    erro = None
+
+    if request.method == 'POST':
+        try:
+            cliente.delete()
+            return redirect('lista_clientes')
+        except ProtectedError:
+            erro = 'Este cliente possui tarefas associadas e não pode ser excluído.'
+
+    return render(request, 'tarefas/excluir_cliente.html', {
+        'cliente': cliente,
+        'erro': erro
+    })
 

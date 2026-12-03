@@ -21,6 +21,7 @@ Lista de Clientes
             <th>Telefone</th>
             <th>CPF/CNPJ</th>
             <th>Endereço</th>
+            <th>Ações</th>
         </tr>
     </thead>
 
@@ -32,6 +33,10 @@ Lista de Clientes
             <td>{{ cliente.telefone|default:"Não informado" }}</td>
             <td>{{ cliente.cpf_cnpj|default:"Não informado" }}</td>
             <td>{{ cliente.endereco|default:"Não informado" }}</td>
+            <td>
+    <a href="{% url 'editar_cliente' cliente.id %}">Editar</a>
+    <a href="{% url 'excluir_cliente' cliente.id %}">Excluir</a>
+</td>
         </tr>
         {% empty %}
         <tr>
