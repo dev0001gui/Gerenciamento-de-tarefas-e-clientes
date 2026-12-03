@@ -12,4 +12,8 @@ urlpatterns = [
     path('clientes/novo/', views.novo_cliente, name='novo_cliente'),
     path('clientes/editar/<int:id>/', views.editar_cliente, name='editar_cliente'),
     path('clientes/excluir/<int:id>/', views.excluir_cliente, name='excluir_cliente'),
+    path('categorias/', views.lista_categorias, name='lista_categorias'),
+path('categorias/nova/', views.nova_categoria, name='nova_categoria'),
+path('categorias/editar/<int:id>/', views.editar_categoria, name='editar_categoria'),
+path('categorias/excluir/<int:id>/', views.excluir_categoria, name='excluir_categoria'),
 ]

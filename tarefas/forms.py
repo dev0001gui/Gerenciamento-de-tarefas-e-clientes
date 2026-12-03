@@ -1,6 +1,6 @@
 
 from django import forms
-from .models import Tarefa, Cliente
+from .models import Tarefa, Cliente, Categoria
 
 
 class TarefaForm(forms.ModelForm):
@@ -35,3 +35,8 @@ class ClienteForm(forms.ModelForm):
             'endereco',
             'observacoes'
         ]
+       
+class CategoriaForm(forms.ModelForm):
+    class Meta:
+        model = Categoria
+        fields = ['nome', 'descricao']
