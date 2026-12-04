@@ -14,14 +14,20 @@ clientes, categorias, prazos e prioridades.
 
 - Cadastro, edição, listagem e exclusão de tarefas.
 - Cadastro, edição, listagem e exclusão de clientes.
-- Gerenciamento de categorias.
+- Cadastro, edição, listagem e exclusão de categorias.
 - Definição de prioridades e prazos.
 - Controle do status das tarefas.
 - Pesquisa de tarefas pelo título.
 - Filtros por prioridade, status e categoria.
 - Login e logout de usuários.
+- Cadastro de novos usuários.
 - Controle de acesso às páginas.
 - Painel administrativo.
+- Separação de tarefas, clientes e categorias por usuário.
+- Proteção contra acesso aos registros de outras contas.
+- Validação de categorias duplicadas por usuário.
+- Mensagens de erro nos formulários.
+- Proteção contra exclusão de clientes e categorias vinculados a tarefas.
 
 ## Tecnologias utilizadas
 
@@ -77,7 +83,8 @@ Execute as migrações:
 python manage.py migrate
 ```
 
-Crie um usuário administrador:
+Opcionalmente, crie um usuário administrador para acessar
+o painel administrativo do Django:
 
 ```bash
 python manage.py createsuperuser
@@ -93,6 +100,9 @@ Acesse o sistema pelo navegador:
 
 http://127.0.0.1:8000/
 
+Caso não possua uma conta, clique em "Cadastre-se"
+na página de login.
+
 ## Banco de dados
 
 O sistema utiliza SQLite e possui três modelos principais:
@@ -101,12 +111,42 @@ O sistema utiliza SQLite e possui três modelos principais:
 - Cliente
 - Categoria
 
-As tarefas podem estar relacionadas a clientes e categorias.
+As tarefas possuem uma categoria obrigatória e podem
+estar relacionadas a um cliente.
+
+Os novos registros são associados ao usuário responsável
+pelo seu cadastro.
 
 ## Controle de acesso
 
-O sistema exige autenticação para acessar suas funcionalidades.
-Os registros são compartilhados entre os usuários autenticados.
+O sistema exige autenticação para acessar suas funcionalidades
+de gerenciamento.
+
+Cada usuário possui suas próprias tarefas, clientes e categorias,
+não podendo visualizar, editar ou excluir registros de outras
+contas pelas páginas comuns do sistema.
+
+Novos usuários podem criar uma conta pela página de cadastro.
+
+O sistema também impede o acesso direto aos registros de outros
+usuários por meio de URLs.
+
+Os administradores possuem acesso ao painel administrativo
+do Django conforme suas permissões.
+
+## Testes realizados
+
+- Cadastro de usuários.
+- Login e logout.
+- Validação de informações nos formulários.
+- Cadastro, edição, listagem e exclusão de registros.
+- Pesquisa e filtragem de tarefas.
+- Separação de registros entre duas contas.
+- Validação de categorias duplicadas.
+- Bloqueio de acesso indevido aos registros de outra conta.
+- Verificação das migrações e configurações do Django.
+
+Os testes de funcionamento foram realizados manualmente.
 
 ## Integrantes
 
@@ -121,3 +161,5 @@ Instituição: IFRN - Campus São Gonçalo do Amarante
 Turma: INFO 3M
 
 Disciplina: Programação para Internet
+
+Projeto: PI-15 - Gerenciamento de Tarefas e Clientes
