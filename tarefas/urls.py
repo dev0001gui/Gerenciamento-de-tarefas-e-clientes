@@ -16,4 +16,4 @@ urlpatterns = [
 path('categorias/nova/', views.nova_categoria, name='nova_categoria'),
 path('categorias/editar/<int:id>/', views.editar_categoria, name='editar_categoria'),
 path('categorias/excluir/<int:id>/', views.excluir_categoria, name='excluir_categoria'),
-]
+path('cadastro/', views.cadastro, name='cadastro'),]

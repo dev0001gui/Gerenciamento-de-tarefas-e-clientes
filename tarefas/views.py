@@ -1,16 +1,14 @@
-
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Tarefa, Cliente
-from .forms import TarefaForm, ClienteForm
 from django.db.models import ProtectedError
 from .models import Tarefa, Cliente, Categoria
 from .forms import TarefaForm, ClienteForm, CategoriaForm
-from django.contrib.auth.decorators import login_required
 
 @login_required
 def lista_tarefas(request):
-    tarefas = Tarefa.objects.all()
-    categorias = Categoria.objects.all()
+    tarefas = Tarefa.objects.filter(usuario=request.user)
+    categorias = Categoria.objects.filter(usuario=request.user)
 
     pesquisa = request.GET.get('pesquisa', '')
     prioridade = request.GET.get('prioridade', '')
@@ -39,39 +37,43 @@ def lista_tarefas(request):
     })
 
 
+
 @login_required
 def nova_tarefa(request):
     if request.method == 'POST':
-        formulario = TarefaForm(request.POST)
+        formulario = TarefaForm(request.POST, usuario=request.user)
 
         if formulario.is_valid():
-            formulario.save()
+            tarefa = formulario.save(commit=False)
+            tarefa.usuario = request.user
+            tarefa.save()
             return redirect('lista_tarefas')
     else:
-        formulario = TarefaForm()
+        formulario = TarefaForm(usuario=request.user)
 
     return render(request, 'tarefas/nova_tarefa.html', {
         'formulario': formulario
     })
+
 @login_required
 def editar_tarefa(request, id):
-    tarefa = get_object_or_404(Tarefa, id=id)
+    tarefa = get_object_or_404(Tarefa, id=id, usuario=request.user)
 
     if request.method == 'POST':
-        formulario = TarefaForm(request.POST, instance=tarefa)
+        formulario = TarefaForm(request.POST, instance=tarefa, usuario=request.user)
 
         if formulario.is_valid():
             formulario.save()
             return redirect('lista_tarefas')
     else:
-        formulario = TarefaForm(instance=tarefa)
+        formulario = TarefaForm(instance=tarefa, usuario=request.user)
 
     return render(request, 'tarefas/editar_tarefa.html', {
         'formulario': formulario
     })
 @login_required
 def excluir_tarefa(request, id):
-    tarefa = get_object_or_404(Tarefa, id=id)
+    tarefa = get_object_or_404(Tarefa, id=id, usuario=request.user)
 
     if request.method == 'POST':
         tarefa.delete()
@@ -82,11 +84,12 @@ def excluir_tarefa(request, id):
     })
 @login_required
 def lista_clientes(request):
-    clientes = Cliente.objects.all().order_by('nome')
+    clientes = Cliente.objects.filter(usuario=request.user).order_by('nome')
 
     return render(request, 'tarefas/lista_clientes.html', {
         'clientes': clientes
     })
+
 
 @login_required
 def novo_cliente(request):
@@ -94,7 +97,9 @@ def novo_cliente(request):
         formulario = ClienteForm(request.POST)
 
         if formulario.is_valid():
-            formulario.save()
+            cliente = formulario.save(commit=False)
+            cliente.usuario = request.user
+            cliente.save()
             return redirect('lista_clientes')
     else:
         formulario = ClienteForm()
@@ -102,10 +107,10 @@ def novo_cliente(request):
     return render(request, 'tarefas/novo_cliente.html', {
         'formulario': formulario
     })
+
 @login_required
 def editar_cliente(request, id):
-    cliente = get_object_or_404(Cliente, id=id)
-
+    cliente = get_object_or_404(Cliente, id=id, usuario=request.user)
     if request.method == 'POST':
         formulario = ClienteForm(request.POST, instance=cliente)
 
@@ -120,7 +125,7 @@ def editar_cliente(request, id):
     })
 @login_required
 def excluir_cliente(request, id):
-    cliente = get_object_or_404(Cliente, id=id)
+    cliente = get_object_or_404(Cliente, id=id, usuario=request.user)
     erro = None
 
     if request.method == 'POST':
@@ -136,38 +141,42 @@ def excluir_cliente(request, id):
     })
 @login_required
 def lista_categorias(request):
-    categorias = Categoria.objects.all().order_by('nome')
+    categorias = Categoria.objects.filter(usuario=request.user).order_by('nome')
 
     return render(request, 'tarefas/lista_categorias.html', {
         'categorias': categorias
     })
 
+
 @login_required
 def nova_categoria(request):
     if request.method == 'POST':
-        formulario = CategoriaForm(request.POST)
+        formulario = CategoriaForm(request.POST, usuario=request.user)
 
         if formulario.is_valid():
-            formulario.save()
+            categoria = formulario.save(commit=False)
+            categoria.usuario = request.user
+            categoria.save()
             return redirect('lista_categorias')
     else:
-        formulario = CategoriaForm()
+        formulario = CategoriaForm(usuario=request.user)
 
     return render(request, 'tarefas/nova_categoria.html', {
         'formulario': formulario
     })
+
 @login_required
 def editar_categoria(request, id):
-    categoria = get_object_or_404(Categoria, id=id)
+    categoria = get_object_or_404(Categoria, id=id, usuario=request.user)
 
     if request.method == 'POST':
-        formulario = CategoriaForm(request.POST, instance=categoria)
+        formulario = CategoriaForm(request.POST, instance=categoria, usuario=request.user)
 
         if formulario.is_valid():
             formulario.save()
             return redirect('lista_categorias')
     else:
-        formulario = CategoriaForm(instance=categoria)
+        formulario = CategoriaForm(instance=categoria, usuario=request.user)
 
     return render(request, 'tarefas/editar_categoria.html', {
         'formulario': formulario
@@ -175,7 +184,7 @@ def editar_categoria(request, id):
 
 @login_required
 def excluir_categoria(request, id):
-    categoria = get_object_or_404(Categoria, id=id)
+    categoria = get_object_or_404(Categoria, id=id, usuario=request.user)
     erro = None
 
     if request.method == 'POST':
@@ -188,6 +197,20 @@ def excluir_categoria(request, id):
     return render(request, 'tarefas/excluir_categoria.html', {
         'categoria': categoria,
         'erro': erro
+    })
+    
+def cadastro(request):
+    if request.method == 'POST':
+        formulario = UserCreationForm(request.POST)
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect('login')
+    else:
+        formulario = UserCreationForm()
+
+    return render(request, 'registration/cadastro.html', {
+        'formulario': formulario
     })
 
 
